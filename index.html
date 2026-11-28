@@ -125,7 +125,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:44px}
 .tl .h.drag{border-color:var(--ink)}
 .tl [hidden]{display:none}
 .ab{display:flex;flex-direction:column;gap:10px}
-@media(max-width:420px){.sm{padding:0 10px;font-size:14px}
+.sm{padding:0 10px;font-size:14px}
 .rate{font:800 26px Outfit,sans-serif;font-variant-numeric:tabular-nums}
 .lbl{font-size:14px;color:var(--mute)}
 .saved{display:flex;flex-direction:column;gap:6px}
@@ -203,7 +203,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
 
   <section class="grid">
     <div class="card" id="pCard">
-      <div class="head"><div class="ttl"><span class="ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><h2>Practice</h2></div><span class="tag" id="pTag">Session 1</span></div>
+      <div class="head"><div class="ttl"><h2>Practice</h2></div><span class="tag" id="pTag">Session 1</span></div>
       <div class="dial">
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="7"/>
         <circle id="pRing" cx="50" cy="50" r="44" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="0"/></svg>
@@ -218,7 +218,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
     </div>
 
     <div class="card" id="bCard">
-      <div class="head"><div class="ttl"><span class="ico t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg></span><h2>Break</h2></div><span class="tag" id="bTag">Short break</span></div>
+      <div class="head"><div class="ttl"><h2>Break</h2></div><span class="tag" id="bTag">Short break</span></div>
       <div class="dial">
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="7"/>
         <circle id="bRing" cx="50" cy="50" r="44" fill="none" stroke="var(--teal)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="0"/></svg>
@@ -239,7 +239,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
 
   <section class="grid">
     <div class="card" id="metronome">
-      <div class="head"><div class="ttl"><span class="ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5zM12 17l5-11M7.5 14h9"/></svg></span><h2>Metronome</h2></div><span class="tag" id="mTag">Moderato</span></div>
+      <div class="head"><div class="ttl"><h2>Metronome</h2></div><span class="tag" id="mTag">Moderato</span></div>
       <div class="bpm"><button class="round" id="mDown" aria-label="Slower">−</button>
         <div><div class="n" id="mBpm">100</div><div class="u">BPM</div></div>
         <button class="round" id="mUp" aria-label="Faster">+</button></div>
@@ -256,7 +256,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
     </div>
 
     <div class="card" id="tuner">
-      <div class="head"><div class="ttl"><span class="ico t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9"/></svg></span><h2>Tuner</h2></div><label>A4 <input type="number" id="a4" min="415" max="466" value="440" aria-label="Reference pitch in hertz"> Hz</label></div>
+      <div class="head"><div class="ttl"><h2>Tuner</h2></div><label>A4 <input type="number" id="a4" min="415" max="466" value="440" aria-label="Reference pitch in hertz"> Hz</label></div>
       <svg class="wheel" id="wheel" viewBox="0 0 320 320" role="group" aria-label="Circle of fourths">
         <g id="wedges"></g>
         <g id="gTicks"></g>
@@ -276,7 +276,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
   </section>
 
   <section class="card wide" id="transcribe">
-    <div class="head"><div class="ttl"><span class="ico r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/></svg></span><h2>Transcribe</h2></div><span class="tag">Loop a passage, slow it down, write it out</span></div>
+    <div class="head"><div class="ttl"><h2>Transcribe</h2></div><span class="tag">Loop a passage, slow it down, write it out</span></div>
     <form class="row" id="ltForm">
       <input type="text" id="ltUrl" placeholder="Paste a YouTube link" aria-label="YouTube link" style="flex:1 1 260px">
       <button class="big p" type="submit" style="min-height:44px">Load video</button>
