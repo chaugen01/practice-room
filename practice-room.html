@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, focused rehearsal-room tool; calm until a timer is running.
+IDEA: a music stand with a kitchen tomato timer clipped to it — practice and rest as two dials.
+PICTURE: two ring dials up top; below, a metronome and a circle-of-fourths tuner with a needle in its centre.
+COLOUR and TYPE: warm paper white / deep charcoal at night; tomato red leads, teal supports. Outfit titles, Inter body.
+LAYOUT: dials side by side, tools side by side under them; everything stacks under 760px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#faf7f3,#17130f);--card:light-dark(#ffffff,#221c17);--ink:light-dark(#1d1612,#f3ece4);
+--mute:light-dark(#6f645b,#a89c90);--line:light-dark(#e8e0d7,#3a3029);
+--red:light-dark(#d93a24,#ff6a4f);--redsoft:light-dark(#fbe3dd,#3d211b);
+--teal:light-dark(#18707f,#4fc1d1);--tealsoft:light-dark(#dcf0f2,#15343a);
+--green:light-dark(#1f8a4c,#4fd38a);
+--track:light-dark(#efe8e0,#2f2721);--on:light-dark(#fff,#17130f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,46px)/1.05 Outfit,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:700 24px/1.1 Outfit,sans-serif;margin:0}
+.sub{color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.card.on-p{box-shadow:0 0 0 3px var(--red)}.card.on-b{box-shadow:0 0 0 3px var(--teal)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:14px;color:var(--mute)}
+.dial{position:relative;width:min(100%,290px);aspect-ratio:1;margin:0 auto}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.time{font:800 clamp(44px,9vw,64px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;background:none;border:0;padding:0;min-height:0;cursor:text}
+.state{font-size:14px;color:var(--mute);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.c{justify-content:center}
+button,select,input[type=number],input[type=text]{font:600 16px Inter,sans-serif;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible,.wedge:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.big{min-height:60px;padding:0 30px;font-size:18px;border:0;color:var(--on)}
+.big.p{background:var(--red)}.big.b{background:var(--teal)}
+.chip{padding:0 14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input[type=number],input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+input[type=number]{width:84px}
+input.tm{width:96px;text-align:center;font-variant-numeric:tabular-nums}
+input.tm.bad{border-color:var(--red)}
+label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.set{display:flex;flex-direction:column;gap:8px;align-items:center}
+.set .lbl{font-size:13px;color:var(--mute)}
+.stats{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.stats b{display:block;font:700 22px Outfit,sans-serif;color:var(--ink)}
+.dots{display:flex;gap:8px;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--track)}
+.dot.f{background:var(--red)}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:0}
+/* metronome */
+.bpm{display:flex;align-items:center;justify-content:center;gap:14px}
+.bpm .n{font:800 clamp(52px,10vw,72px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;min-width:3ch;text-align:center}
+.bpm .u{font-size:14px;color:var(--mute);text-align:center}
+.round{width:52px;height:52px;padding:0;font-size:24px}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.beats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:28px}
+.beat{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);transition:transform .06s}
+.beat.a{border-color:var(--red)}
+.beat.hit{background:var(--ink);border-color:var(--ink);transform:scale(1.18)}
+.beat.a.hit{background:var(--red);border-color:var(--red)}
+/* tuner */
+.wheel{width:min(100%,400px);margin:0 auto;display:block;touch-action:manipulation}
+.wheel text{font-family:Outfit,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.wedge{cursor:pointer;outline:none}
+.wedge path{fill:var(--track);stroke:var(--card);stroke-width:3;transition:fill .12s}
+.wedge:hover path{fill:var(--line)}
+.wedge .n1{font-weight:700;font-size:17px;fill:var(--ink)}
+.wedge .n2{font-weight:500;font-size:11px;fill:var(--mute)}
+.wedge.heard path{fill:var(--tealsoft);stroke:var(--teal)}
+.wedge.heard.tuned path{fill:var(--green)}
+.wedge.heard.tuned .n1,.wedge.heard.tuned .n2{fill:var(--on)}
+.wedge.play path{fill:var(--red)}
+.wedge.play .n1,.wedge.play .n2{fill:var(--on)}
+#gTicks line{stroke:var(--mute);opacity:.6}
+#zone{stroke:var(--green);opacity:.35}
+#needle{transform-box:view-box;transform-origin:160px 178px;transition:transform .12s ease-out}
+#needle line{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+#needle.ok line{stroke:var(--green)}
+#tBig{font-weight:800;font-size:46px;fill:var(--ink)}
+#tBig.ok{fill:var(--green)}
+#tOct{font-weight:600;font-size:16px;fill:var(--mute)}
+.fs{font-size:15px;fill:var(--mute)}
+.read{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:15px;font-variant-numeric:tabular-nums}
+.read span{white-space:nowrap}
+#tStatus{font-weight:600}
+#tStatus.ok{color:var(--green)}#tStatus.off{color:var(--red)}
+.oct{display:flex;align-items:center;gap:10px}
+.oct b{font:700 20px Outfit,sans-serif;min-width:5.5ch;text-align:center;white-space:nowrap}
+.msg{font-size:14px;color:var(--mute);margin:0;text-align:center}
+.msg.err{color:var(--red)}
+/* transcribe */
+.wide{margin-top:20px}
+.lt{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.lt{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:14px}
+.screen{position:relative;aspect-ratio:16/9;background:#0d0b0a;border-radius:14px;overflow:hidden}
+.screen>div,.screen>video,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen [hidden]{display:none}
+.empty{display:grid;place-items:center;color:#bfb3a8;font-size:15px;padding:16px;text-align:center}
+.tl{position:relative;height:44px;touch-action:none;cursor:pointer;margin:0 11px}
+.tl .bar{position:absolute;left:0;right:0;top:18px;height:8px;background:var(--track);border-radius:4px}
+.tl .reg{position:absolute;top:14px;height:16px;background:var(--redsoft);border:2px solid var(--red);border-radius:6px}
+.tl .ph{position:absolute;top:6px;width:3px;height:32px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.tl .h{position:absolute;top:2px;width:24px;height:40px;margin-left:-12px;border-radius:8px;background:var(--red);color:var(--on);font:700 13px Outfit,sans-serif;display:grid;place-items:center;cursor:ew-resize}
+.tl [hidden]{display:none}
+.ab{display:flex;flex-direction:column;gap:10px}
+.abrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.abrow b{font:800 20px Outfit,sans-serif;width:20px;color:var(--red)}
+.abrow .tm{width:104px}
+.sm{padding:0 10px;font-size:14px}
+.rate{font:800 26px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.lbl{font-size:14px;color:var(--mute)}
+.saved{display:flex;flex-direction:column;gap:6px}
+.saved .it{display:flex;gap:6px;align-items:center}
+.saved .it button:first-child{flex:1;text-align:left;border-radius:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved .it span{color:var(--mute);font-variant-numeric:tabular-nums}
+.filebtn span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);cursor:pointer;font-weight:600;color:var(--ink);font-size:16px}
+.filebtn:focus-within span{outline:3px solid var(--teal);outline-offset:2px}
+textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+@media(prefers-reduced-motion:reduce){#needle,.beat,.wedge path{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Practice room</h1>
+  <p class="sub">Focused practice blocks, real breaks, and a metronome and tuner on the same stand.</p>
+
+  <section class="grid">
+    <div class="card" id="pCard">
+      <div class="head"><h2>Practice</h2><span class="tag" id="pTag">Session 1</span></div>
+      <div class="dial">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="7"/>
+        <circle id="pRing" cx="50" cy="50" r="44" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="0"/></svg>
+        <div class="t"><button class="time" id="pTime" title="Click to type a time">25:00</button><div class="state" id="pState">Ready when you are</div></div>
+      </div>
+      <div class="row c"><button class="big p" id="pGo">Start practicing</button><button id="pReset">Reset</button></div>
+      <div class="set">
+        <div class="row c" id="pPresets"></div>
+        <label>Custom <input type="text" class="tm" id="pCustom" inputmode="decimal" placeholder="mm:ss" aria-label="Custom practice time"></label>
+      </div>
+      <div class="dots" id="dots" aria-label="Sessions until long break"></div>
+    </div>
+
+    <div class="card" id="bCard">
+      <div class="head"><h2>Break</h2><span class="tag" id="bTag">Short break</span></div>
+      <div class="dial">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="7"/>
+        <circle id="bRing" cx="50" cy="50" r="44" fill="none" stroke="var(--teal)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="0"/></svg>
+        <div class="t"><button class="time" id="bTime" title="Click to type a time">05:00</button><div class="state" id="bState">Starts after a practice block</div></div>
+      </div>
+      <div class="row c"><button class="big b" id="bGo">Start break</button><button id="bSkip">Skip</button></div>
+      <div class="set">
+        <div class="row c" id="bPresets"></div>
+        <div class="row c">
+          <label>Short <input type="text" class="tm" id="sCustom" inputmode="decimal" placeholder="mm:ss" aria-label="Short break time"></label>
+          <label>Long <input type="text" class="tm" id="lCustom" inputmode="decimal" placeholder="mm:ss" aria-label="Long break time"></label>
+        </div>
+      </div>
+      <div class="row c"><label><input type="checkbox" id="autoBreak"> Start breaks automatically</label></div>
+      <div class="stats"><div><b id="sDone">0</b>blocks today</div><div><b id="sMin">0</b>minutes practiced</div></div>
+    </div>
+  </section>
+  <p class="hint" style="margin-top:12px">Type minutes (20), minutes and seconds (12:30), or hours (1:15:00). Every 4th break is a long one.</p>
+
+  <section class="grid">
+    <div class="card">
+      <div class="head"><h2>Metronome</h2><span class="tag" id="mTag">Moderato</span></div>
+      <div class="bpm"><button class="round" id="mDown" aria-label="Slower">−</button>
+        <div><div class="n" id="mBpm">100</div><div class="u">BPM</div></div>
+        <button class="round" id="mUp" aria-label="Faster">+</button></div>
+      <input type="range" id="mRange" min="30" max="260" value="100" aria-label="Tempo">
+      <div class="beats" id="beats"></div>
+      <div class="row c"><button class="big p" id="mGo">Start</button><button id="mTap">Tap tempo</button></div>
+      <div class="row c">
+        <label>Beats <select id="mBeats"></select></label>
+        <label>Subdivide <select id="mSub"><option value="1">Quarters</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">Sixteenths</option></select></label>
+        <label><input type="checkbox" id="mAccent" checked> Accent beat 1</label>
+      </div>
+      <label>Volume <input type="range" id="mVol" min="0" max="100" value="70"></label>
+      <p class="hint">Spacebar starts and stops the metronome.</p>
+    </div>
+
+    <div class="card">
+      <div class="head"><h2>Tuner</h2><label>A4 <input type="number" id="a4" min="415" max="466" value="440" aria-label="Reference pitch in hertz"> Hz</label></div>
+      <svg class="wheel" id="wheel" viewBox="0 0 320 320" role="group" aria-label="Circle of fourths">
+        <g id="wedges"></g>
+        <g id="gTicks"></g>
+        <path id="zone" fill="none" stroke-width="10"/>
+        <text class="fs" x="88" y="150">♭</text><text class="fs" x="232" y="150">♯</text>
+        <g id="needle"><line x1="160" y1="178" x2="160" y2="104"/><circle cx="160" cy="178" r="6" fill="var(--ink)"/></g>
+        <text id="tBig" x="160" y="214">–</text>
+        <text id="tOct" x="160" y="246"></text>
+      </svg>
+      <div class="read"><span id="tHz">— Hz</span><span id="tCents">— ¢</span><span id="tStatus">Tuner off</span></div>
+      <div class="row c">
+        <button class="big b" id="tGo">Start tuner</button>
+        <div class="oct"><button class="round" id="oDown" aria-label="Octave down">−</button><b id="oVal">Octave 5</b><button class="round" id="oUp" aria-label="Octave up">+</button></div>
+      </div>
+      <p class="msg" id="tMsg">Tap a note on the circle to hear it in the octave shown. Tap it again to stop.</p>
+    </div>
+  </section>
+
+  <section class="card wide" id="lt">
+    <div class="head"><h2>Transcribe</h2><span class="tag">Loop a passage, slow it down, write it out</span></div>
+    <form class="row" id="ltForm">
+      <input type="text" id="ltUrl" placeholder="Paste a YouTube link" aria-label="YouTube link" style="flex:1 1 260px">
+      <button class="big p" type="submit" style="min-height:44px">Load video</button>
+      <label class="filebtn"><input type="file" id="ltFile" accept="audio/*,video/*" hidden><span>Open audio or video file</span></label>
+    </form>
+    <p class="msg err" id="ltMsg" hidden></p>
+    <div class="lt">
+      <div class="col">
+        <div class="screen" id="ltScreen">
+          <div id="ltYT" hidden><div id="ltYTInner"></div></div>
+          <video id="ltVideo" playsinline hidden></video>
+          <div class="empty" id="ltEmpty">Paste a YouTube link or open a file to start</div>
+        </div>
+        <div class="tl" id="ltTl" aria-label="Timeline">
+          <div class="bar"></div><div class="reg" id="ltReg" hidden></div><div class="ph" id="ltPh"></div>
+          <div class="h" id="ltHA" data-h="a" hidden>A</div><div class="h" id="ltHB" data-h="b" hidden>B</div>
+        </div>
+        <div class="read"><span id="ltNow">0:00.0</span><span>/</span><span id="ltDur">0:00.0</span></div>
+        <div class="row c">
+          <button id="ltBack" aria-label="Back 5 seconds">−5s</button>
+          <button class="big p" id="ltPlay" style="min-height:52px">Play</button>
+          <button id="ltFwd" aria-label="Forward 5 seconds">+5s</button>
+          <button class="chip" id="ltLoop" aria-pressed="false">Loop off</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="ab">
+          <div class="abrow"><b>A</b><button class="sm" data-n="a" data-d="-0.1">−0.1</button><input type="text" class="tm" id="ltA" placeholder="start" aria-label="Loop start"><button class="sm" data-n="a" data-d="0.1">+0.1</button><button id="ltSetA">Set A</button></div>
+          <div class="abrow"><b>B</b><button class="sm" data-n="b" data-d="-0.1">−0.1</button><input type="text" class="tm" id="ltB" placeholder="end" aria-label="Loop end"><button class="sm" data-n="b" data-d="0.1">+0.1</button><button id="ltSetB">Set B</button></div>
+          <button id="ltClear" style="align-self:flex-start">Clear loop</button>
+        </div>
+        <div class="set" style="align-items:stretch">
+          <div class="head"><span class="lbl">Speed</span><b id="ltRate" class="rate">1.00×</b></div>
+          <div class="row"><button class="round" id="ltSlow" aria-label="Slower">−</button><input type="range" id="ltRange" min="0.25" max="2" step="0.05" value="1" aria-label="Playback speed" style="flex:1"><button class="round" id="ltFast" aria-label="Faster">+</button></div>
+          <div class="row" id="ltRates"></div>
+          <label><input type="checkbox" id="ltTrain"> Speed trainer: get faster each loop</label>
+          <div class="row"><label>Step <input type="number" id="ltStep" min="1" max="25" value="5" style="width:70px"> %</label><label>Up to <input type="number" id="ltTarget" min="0.3" max="2" step="0.05" value="1" style="width:80px"> ×</label></div>
+          <span class="lbl" id="ltCount">Loops played: 0</span>
+        </div>
+        <div class="set" style="align-items:stretch">
+          <span class="lbl">Saved loops for this track</span>
+          <div class="row"><input type="text" id="ltName" placeholder="Name, e.g. Solo bar 9" aria-label="Loop name" style="flex:1"><button id="ltSave">Save loop</button></div>
+          <div class="saved" id="ltSaved"></div>
+        </div>
+      </div>
+    </div>
+    <label for="ltNotes" class="lbl" style="color:var(--mute)">Notes for this track</label>
+    <textarea id="ltNotes" rows="5" placeholder="Chords, licks, fingerings, bar numbers…"></textarea>
+    <p class="hint">Keys: P play/pause · L loop · [ set A · ] set B · B back 5s · U speed up · J slow down. YouTube plays when this app is hosted on a website (like Cloudflare Pages); in Claude's preview or opened as a local file it may not, so open a file instead. Speed changes keep the pitch.</p>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('pr_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('pr_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- audio ---------- */
+let ctx=null;
+const ac=()=>{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)()}if(ctx.state==='suspended')ctx.resume();return ctx};
+function chime(freqs){const c=ac();freqs.forEach((f,i)=>{const t=c.currentTime+i*.22,o=c.createOscillator(),g=c.createGain();
+  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+1.2)})}
+
+/* ---------- time parsing ---------- */
+function parseTime(s){s=String(s).trim();if(!s)return null;
+  if(/^\d+(\.\d+)?$/.test(s)){const m=parseFloat(s);return m>0?Math.round(m*60):null}
+  const p=s.split(':');if(p.length<2||p.length>3||p.some(x=>!/^\d+$/.test(x)))return null;
+  const n=p.map(Number);const sec=p.length===2?n[0]*60+n[1]:n[0]*3600+n[1]*60+n[2];
+  return sec>0&&sec<=6*3600?sec:null}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+
+/* ---------- pomodoro ---------- */
+const today=new Date().toDateString();
+let stats=store.get('stats',{day:today,done:0,min:0});if(stats.day!==today)stats={day:today,done:0,min:0};
+let pSec=store.get('pSec',25*60),sSec=store.get('sSec',5*60),lSec=store.get('lSec',15*60),cycle=store.get('cycle',0);
+$('autoBreak').checked=store.get('auto',false);
+const P={dur:pSec,left:pSec,end:0,run:false};
+const B={dur:0,left:0,end:0,run:false,ready:false};
+const isLong=()=>cycle>0&&cycle%4===0;
+const breakLen=()=>isLong()?lSec:sSec;
+
+function chips(el,list,cur){el.innerHTML=list.map(m=>`<button class="chip" data-s="${m*60}" aria-pressed="${m*60===cur}">${m} min</button>`).join('')}
+function syncInputs(){chips($('pPresets'),[15,25,45,60],pSec);chips($('bPresets'),[5,10,15,20],sSec);
+  $('pCustom').value=fmt(pSec);$('sCustom').value=fmt(sSec);$('lCustom').value=fmt(lSec)}
+function setPractice(sec){pSec=sec;store.set('pSec',sec);if(!P.run){P.dur=P.left=sec}syncInputs();draw()}
+function setShort(sec){sSec=sec;store.set('sSec',sec);if(!B.run&&!B.ready)B.left=0;syncInputs();draw()}
+function setLong(sec){lSec=sec;store.set('lSec',sec);syncInputs();draw()}
+$('pPresets').onclick=e=>{const b=e.target.closest('button');if(b)setPractice(+b.dataset.s)};
+$('bPresets').onclick=e=>{const b=e.target.closest('button');if(b)setShort(+b.dataset.s)};
+function bindTime(id,fn){const el=$(id);
+  const apply=()=>{const v=parseTime(el.value);el.classList.toggle('bad',v==null);if(v!=null)fn(v)};
+  el.addEventListener('change',apply);el.addEventListener('keydown',e=>{if(e.key==='Enter'){apply();el.blur()}});
+  el.addEventListener('input',()=>el.classList.remove('bad'))}
+bindTime('pCustom',setPractice);bindTime('sCustom',setShort);bindTime('lCustom',setLong);
+$('pTime').onclick=()=>{$('pCustom').focus();$('pCustom').select()};
+$('bTime').onclick=()=>{const t=isLong()?$('lCustom'):$('sCustom');t.focus();t.select()};
+
+function draw(){
+  $('pTime').textContent=fmt(P.left);$('pRing').style.strokeDashoffset=100-100*P.left/P.dur;
+  $('pGo').textContent=P.run?'Pause':(P.left<P.dur?'Resume':'Start practicing');
+  $('pState').textContent=P.run?'Practicing — stay with it':(P.left<P.dur?'Paused':'Ready when you are');
+  $('pTag').textContent='Session '+(cycle%4+1)+' of 4';
+  const active=B.ready||B.run,bd=active?B.dur:breakLen(),bl=active?B.left:bd;
+  $('bTime').textContent=fmt(bl);$('bRing').style.strokeDashoffset=100-100*bl/bd;
+  $('bTag').textContent=isLong()?'Long break':'Short break';
+  $('bGo').textContent=B.run?'Pause':(B.ready&&B.left<B.dur?'Resume':'Start break');
+  $('bState').textContent=B.run?'Rest your hands and ears':(B.ready?(B.left<B.dur?'Paused':'Block done — take your break'):'Starts after a practice block');
+  $('pCard').classList.toggle('on-p',P.run);$('bCard').classList.toggle('on-b',active);
+  const filled=(cycle>0&&cycle%4===0&&active)?4:cycle%4;
+  $('dots').innerHTML=[0,1,2,3].map(i=>`<span class="dot ${i<filled?'f':''}"></span>`).join('');
+  $('sDone').textContent=stats.done;$('sMin').textContent=Math.round(stats.min);
+  document.title=P.run?fmt(P.left)+' practice':B.run?fmt(B.left)+' break':'Practice Room';
+}
+function finishPractice(){P.run=false;stats.done++;stats.min+=P.dur/60;cycle++;store.set('stats',stats);store.set('cycle',cycle);
+  P.dur=P.left=pSec;chime([784,988,1175]);B.dur=B.left=breakLen();B.ready=true;if($('autoBreak').checked)startBreak()}
+function finishBreak(){B.run=false;B.ready=false;B.left=0;chime([1175,988,784])}
+function startBreak(){ac();if(!B.ready){B.dur=B.left=breakLen();B.ready=true}if(P.run){P.left=(P.end-Date.now())/1000;P.run=false}
+  B.end=Date.now()+B.left*1000;B.run=true;draw()}
+$('pGo').onclick=()=>{ac();if(P.run){P.left=(P.end-Date.now())/1000;P.run=false;return draw()}
+  if(B.run||B.ready){B.run=false;B.ready=false;B.left=0}
+  P.end=Date.now()+P.left*1000;P.run=true;draw()};
+$('pReset').onclick=()=>{P.run=false;P.dur=P.left=pSec;draw()};
+$('bGo').onclick=()=>{if(B.run){B.left=(B.end-Date.now())/1000;B.run=false;return draw()}startBreak()};
+$('bSkip').onclick=()=>{B.run=false;B.ready=false;B.left=0;draw()};
+$('autoBreak').onchange=()=>store.set('auto',$('autoBreak').checked);
+setInterval(()=>{const n=Date.now();
+  if(P.run){P.left=(P.end-n)/1000;if(P.left<=0)finishPractice()}
+  if(B.run){B.left=(B.end-n)/1000;if(B.left<=0)finishBreak()}
+  draw()},250);
+syncInputs();draw();
+
+/* ---------- metronome ---------- */
+const names=[[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[176,'Vivace'],[200,'Presto'],[999,'Prestissimo']];
+let bpm=store.get('bpm',100),beatsPer=store.get('beats',4),mRun=false,nextT=0,tick=0,timer=null,queue=[],taps=[];
+$('mBeats').innerHTML=Array.from({length:12},(_,i)=>`<option ${i+1===beatsPer?'selected':''}>${i+1}</option>`).join('');
+$('mSub').value=store.get('sub',1);
+function setBpm(v){bpm=Math.min(260,Math.max(30,Math.round(v)));$('mBpm').textContent=bpm;$('mRange').value=bpm;
+  $('mTag').textContent=names.find(n=>bpm<n[0])[1];store.set('bpm',bpm)}
+function drawBeats(){$('beats').innerHTML=Array.from({length:beatsPer},(_,i)=>`<span class="beat ${i===0&&$('mAccent').checked?'a':''}"></span>`).join('')}
+function click(t,kind){const c=ctx,o=c.createOscillator(),g=c.createGain(),v=$('mVol').value/100;
+  o.frequency.value=kind===2?1600:kind===1?1050:700;const peak=(kind===0?.35:.8)*v;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}
+function schedule(){const sub=+$('mSub').value;
+  while(nextT<ctx.currentTime+.12){const beat=Math.floor(tick/sub)%beatsPer,onBeat=tick%sub===0;
+    click(nextT,!onBeat?0:(beat===0&&$('mAccent').checked?2:1));if(onBeat)queue.push({t:nextT,beat});
+    nextT+=60/bpm/sub;tick++}}
+function frame(){if(!mRun)return;let cur=null;while(queue.length&&queue[0].t<=ctx.currentTime)cur=queue.shift();
+  if(cur){[...$('beats').children].forEach((d,i)=>d.classList.toggle('hit',i===cur.beat))}requestAnimationFrame(frame)}
+function mStart(){ac();mRun=true;tick=0;queue=[];nextT=ctx.currentTime+.06;schedule();timer=setInterval(schedule,25);requestAnimationFrame(frame);$('mGo').textContent='Stop'}
+function mStop(){mRun=false;clearInterval(timer);[...$('beats').children].forEach(d=>d.classList.remove('hit'));$('mGo').textContent='Start'}
+$('mGo').onclick=()=>mRun?mStop():mStart();
+$('mUp').onclick=()=>setBpm(bpm+1);$('mDown').onclick=()=>setBpm(bpm-1);
+$('mRange').oninput=e=>setBpm(+e.target.value);
+$('mBeats').onchange=e=>{beatsPer=+e.target.value;store.set('beats',beatsPer);drawBeats()};
+$('mSub').onchange=e=>store.set('sub',+e.target.value);
+$('mAccent').onchange=drawBeats;
+$('mTap').onclick=()=>{const n=performance.now();taps=taps.filter(t=>n-t<2500);taps.push(n);
+  if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea,button,.wedge'))return;
+  if(e.code==='Space'){e.preventDefault();mRun?mStop():mStart()}});
+setBpm(bpm);drawBeats();
+
+/* ---------- tuner: circle of fourths ---------- */
+const NAME=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const ALT={1:'C♯',6:'F♯',8:'G♯',3:'D♯',10:'A♯'};
+const ORDER=Array.from({length:12},(_,i)=>(i*5)%12); // C F B♭ E♭ A♭ D♭ G♭ B E A D G
+const CX=160,CY=160,RO=156,RI=112;
+const pt=(r,deg)=>{const a=(deg-90)*Math.PI/180;return [CX+r*Math.cos(a),CY+r*Math.sin(a)]};
+$('wedges').innerHTML=ORDER.map((pc,i)=>{const a0=i*30-15,a1=i*30+15,[x1,y1]=pt(RO,a0),[x2,y2]=pt(RO,a1),[x3,y3]=pt(RI,a1),[x4,y4]=pt(RI,a0),[tx,ty]=pt((RO+RI)/2,i*30);
+  const alt=ALT[pc];
+  return `<g class="wedge" data-pc="${pc}" tabindex="0" role="button" aria-label="Play ${NAME[pc]}${alt?' / '+alt:''}">
+  <path d="M${x1} ${y1}A${RO} ${RO} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${RI} ${RI} 0 0 0 ${x4} ${y4}Z"/>
+  <text class="n1" x="${tx}" y="${alt?ty-7:ty}">${NAME[pc]}</text>${alt?`<text class="n2" x="${tx}" y="${ty+10}">${alt}</text>`:''}</g>`}).join('');
+// needle gauge: pivot (160,178), ±50 cents = ±55°
+const GP=[160,178],GR=80,gpt=(r,deg)=>{const a=(deg-90)*Math.PI/180;return [GP[0]+r*Math.cos(a),GP[1]+r*Math.sin(a)]};
+$('gTicks').innerHTML=Array.from({length:11},(_,i)=>{const d=(i-5)*11,[a,b]=gpt(GR,d),[c,e]=gpt(i===5?GR-16:i%5?GR-7:GR-12,d);
+  return `<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" stroke-width="${i===5?3:2}"/>`}).join('');
+{const [a,b]=gpt(GR+7,-5.5),[c,d]=gpt(GR+7,5.5);$('zone').setAttribute('d',`M${a} ${b}A${GR+7} ${GR+7} 0 0 1 ${c} ${d}`)}
+
+$('a4').value=store.get('a4',440);
+const A4=()=>+$('a4').value||440;
+$('a4').onchange=()=>store.set('a4',A4());
+let octave=store.get('oct',5);
+function setOct(v){octave=Math.min(8,Math.max(0,v));store.set('oct',octave);$('oVal').textContent='Octave '+octave;
+  if(toneMidi!=null)playTone(toneMidi%12+12*(octave+1))}
+
+/* reference tones */
+let tone=null,toneMidi=null;
+function stopTone(){if(tone){const t=ctx.currentTime;tone.g.gain.cancelScheduledValues(t);tone.g.gain.setTargetAtTime(0,t,.05);tone.o.forEach(o=>o.stop(t+.3));tone=null}toneMidi=null;marks()}
+function playTone(m){const c=ac();if(tone){const t=c.currentTime;tone.g.gain.setTargetAtTime(0,t,.03);tone.o.forEach(o=>o.stop(t+.2));tone=null}
+  const f=A4()*2**((m-69)/12),g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.22,c.currentTime,.03);
+  const o=[1,2,3].map((h,i)=>{const os=c.createOscillator(),gg=c.createGain();os.frequency.value=f*h;gg.gain.value=[1,.3,.12][i];os.connect(gg).connect(g);os.start();return os});
+  g.connect(c.destination);tone={o,g};toneMidi=m;
+  if(!stream){$('tBig').textContent=NAME[m%12];$('tBig').classList.remove('ok');$('tOct').textContent='Octave '+(Math.floor(m/12)-1);
+    $('tHz').textContent=f.toFixed(1)+' Hz';$('tCents').textContent='— ¢';$('tStatus').textContent='Playing reference';$('tStatus').className=''}
+  marks()}
+let heardPc=null,heardOk=false;
+function marks(){document.querySelectorAll('.wedge').forEach(w=>{const pc=+w.dataset.pc;
+  w.classList.toggle('play',toneMidi!=null&&toneMidi%12===pc);w.classList.toggle('heard',heardPc===pc);w.classList.toggle('tuned',heardPc===pc&&heardOk)})}
+function hitWedge(w){const m=+w.dataset.pc+12*(octave+1);toneMidi===m?stopTone():playTone(m);if(toneMidi==null&&!stream)idle()}
+$('wedges').addEventListener('click',e=>{const w=e.target.closest('.wedge');if(w)hitWedge(w)});
+$('wedges').addEventListener('keydown',e=>{const w=e.target.closest('.wedge');if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hitWedge(w)}});
+$('oUp').onclick=()=>setOct(octave+1);$('oDown').onclick=()=>setOct(octave-1);
+
+/* mic pitch detection */
+let stream=null,an=null,buf=null,tRaf=0,smooth=null,lastHeard=0;
+function idle(){$('tBig').textContent='–';$('tBig').classList.remove('ok');$('tOct').textContent='';$('tHz').textContent='— Hz';$('tCents').textContent='— ¢';
+  $('needle').style.transform='rotate(0deg)';$('needle').classList.remove('ok');heardPc=null;marks()}
+function detect(b,sr){let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);if(rms<.012)return -1;
+  let s=0,e=b.length-1;const th=.2;for(let i=0;i<b.length/2;i++)if(Math.abs(b[i])<th){s=i;break}
+  for(let i=1;i<b.length/2;i++)if(Math.abs(b[b.length-i])<th){e=b.length-i;break}
+  const x=b.slice(s,e),n=x.length,c=new Float32Array(n);
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++)c[i]+=x[j]*x[j+i];
+  let d=0;while(d<n-1&&c[d]>c[d+1])d++;let mx=-1,mp=-1;for(let i=d;i<n;i++)if(c[i]>mx){mx=c[i];mp=i}
+  if(mp<1||mp>=n-1)return -1;const x1=c[mp-1],x2=c[mp],x3=c[mp+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;
+  return sr/(a?mp-bb/(2*a):mp)}
+function tLoop(){an.getFloatTimeDomainData(buf);const f=toneMidi==null?detect(buf,ctx.sampleRate):-1;
+  if(f>30&&f<4200){smooth=smooth?smooth*.75+f*.25:f;if(Math.abs(f-smooth)/smooth>.06)smooth=f;lastHeard=performance.now();
+    const m=12*Math.log2(smooth/A4())+69,r=Math.round(m),cents=Math.round((m-r)*100),ok=Math.abs(cents)<=5,pc=(r%12+12)%12;
+    $('tBig').textContent=NAME[pc];$('tBig').classList.toggle('ok',ok);$('tOct').textContent='Octave '+(Math.floor(r/12)-1)+(ALT[pc]?' · '+ALT[pc]:'');
+    $('needle').style.transform=`rotate(${cents*1.1}deg)`;$('needle').classList.toggle('ok',ok);
+    $('tHz').textContent=smooth.toFixed(1)+' Hz';$('tCents').textContent=(cents>0?'+':'')+cents+' ¢';
+    $('tStatus').textContent=ok?'In tune':cents>0?'Sharp — tune down':'Flat — tune up';$('tStatus').className=ok?'ok':'off';
+    if(pc!==heardPc||ok!==heardOk){heardPc=pc;heardOk=ok;marks()}}
+  else if(toneMidi==null&&performance.now()-lastHeard>1500){if(heardPc!=null||smooth)idle();smooth=null;$('tStatus').textContent='Play a note…';$('tStatus').className=''}
+  tRaf=requestAnimationFrame(tLoop)}
+async function tStart(){ac();$('tMsg').className='msg';
+  try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(tone)stopTone();
+    const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
+    $('tGo').textContent='Stop tuner';$('tStatus').textContent='Play a note…';$('tMsg').textContent='Listening. Play one note at a time. Tapping a note pauses listening while it sounds.';tLoop()}
+  catch(e){stream=null;$('tMsg').className='msg err';$('tMsg').textContent='The microphone isn’t available on this page. Open the downloaded copy (or your hosted version) in Chrome, Edge or Safari for the live tuner. Tapping notes still works here.'}}
+function tStop(){cancelAnimationFrame(tRaf);stream&&stream.getTracks().forEach(t=>t.stop());stream=null;
+  $('tGo').textContent='Start tuner';$('tStatus').textContent='Tuner off';$('tStatus').className='';
+  $('tMsg').className='msg';$('tMsg').textContent='Tap a note on the circle to hear it in the octave shown. Tap it again to stop.';idle()}
+$('tGo').onclick=()=>stream?tStop():tStart();
+setOct(octave);
+
+{ /* ---------- transcribe (LoopTube-style) ---------- */
+const vid=$('ltVideo'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clock=s=>{if(!isFinite(s)||s<0)s=0;const m=Math.floor(s/60),x=(s%60).toFixed(1).padStart(4,'0');return m+':'+x};
+const parseClock=s=>{s=String(s).trim();if(!s)return null;const p=s.split(':');if(p.length>3||p.some(x=>!/^\d*\.?\d+$/.test(x)))return null;
+  return p.reduce((a,v)=>a*60+parseFloat(v),0)};
+const yt={p:null,apiP:null};
+let src=null,key=null,A=null,B=null,loopOn=false,rate=1,loops=0,objUrl=null;
+function msg(t){$('ltMsg').hidden=!t;$('ltMsg').textContent=t||''}
+function ytId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;
+  const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null}
+function loadApi(){if(window.YT&&YT.Player)return Promise.resolve();if(yt.apiP)return yt.apiP;
+  yt.apiP=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>rej(new Error('blocked'));document.head.appendChild(s);
+    setTimeout(()=>rej(new Error('timeout')),9000)}).catch(e=>{yt.apiP=null;throw e});return yt.apiP}
+const ytErr={2:'That link doesn’t look like a valid video.',5:'This video can’t play in an embedded player.',100:'That video was not found or is private.',101:'The owner doesn’t allow this video to play outside YouTube.',150:'The owner doesn’t allow this video to play outside YouTube.',153:'YouTube refused to play here. Host the app on a website (like Cloudflare Pages) to use YouTube links.'};
+const YTA={time:()=>yt.p?.getCurrentTime?.()||0,dur:()=>yt.p?.getDuration?.()||0,play:()=>yt.p.playVideo(),pause:()=>yt.p.pauseVideo(),
+  seek:t=>yt.p.seekTo(t,true),playing:()=>yt.p?.getPlayerState?.()===1,rate:r=>yt.p.setPlaybackRate(r),actual:()=>yt.p.getPlaybackRate?.()||rate};
+const FA={time:()=>vid.currentTime,dur:()=>isFinite(vid.duration)?vid.duration:0,play:()=>vid.play(),pause:()=>vid.pause(),
+  seek:t=>{vid.currentTime=t},playing:()=>!vid.paused,rate:r=>{vid.preservesPitch=true;vid.playbackRate=r},actual:()=>vid.playbackRate};
+async function loadYT(id){msg('');try{await loadApi()}catch(e){return msg('YouTube can’t load on this page (it’s blocked in Claude’s preview and in some local files). Host the app on a website to use YouTube links, or open an audio or video file instead.')}
+  vid.pause();vid.hidden=true;$('ltYT').hidden=false;$('ltEmpty').hidden=true;
+  if(yt.p&&yt.p.loadVideoById){yt.p.loadVideoById(id);setTimeout(()=>applyRate(),600)}
+  else yt.p=new YT.Player('ltYTInner',{videoId:id,width:'100%',height:'100%',playerVars:{rel:0,playsinline:1},
+    events:{onReady:()=>applyRate(),onError:e=>msg(ytErr[e.data]||'YouTube couldn’t play this video.'),
+      onStateChange:e=>{if(e.data===0&&loopOn){YTA.seek(A??0);YTA.play();onLoop()}}}});
+  src=YTA;openTrack('yt:'+id)}
+$('ltForm').addEventListener('submit',e=>{e.preventDefault();const id=ytId($('ltUrl').value);if(!id)return msg('Paste a full YouTube link, like https://www.youtube.com/watch?v=…');loadYT(id)});
+$('ltFile').onchange=e=>{const f=e.target.files[0];if(!f)return;msg('');if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(f);
+  if(yt.p&&yt.p.pauseVideo)yt.p.pauseVideo();$('ltYT').hidden=true;vid.hidden=false;vid.src=objUrl;$('ltEmpty').hidden=true;
+  src=FA;openTrack('file:'+f.name+':'+f.size);vid.addEventListener('loadedmetadata',applyRate,{once:true})};
+vid.addEventListener('ended',()=>{if(loopOn){FA.seek(A??0);FA.play();onLoop()}});
+vid.addEventListener('error',()=>{if(src===FA&&vid.src)msg('This browser can’t play that file. Try an MP3, M4A, WAV or MP4.')});
+
+/* per-track memory */
+const tget=(k,d)=>store.get('lt_'+key+'_'+k,d),tset=(k,v)=>store.set('lt_'+key+'_'+k,v);
+function openTrack(k){key=k;A=B=null;loops=0;setLoop(false);$('ltNotes').value=tget('notes','');drawSaved();drawAB()}
+$('ltNotes').oninput=()=>{if(key)tset('notes',$('ltNotes').value)};
+
+/* A/B */
+function drawAB(){$('ltA').value=A==null?'':clock(A);$('ltB').value=B==null?'':clock(B);drawTl()}
+function setA(v){if(v==null)return;A=Math.max(0,v);if(B!=null&&B<=A)B=null;drawAB()}
+function setB(v){if(v==null)return;const d=src?src.dur():0;B=d?Math.min(d,v):v;if(A!=null&&B<=A)A=null;drawAB()}
+$('ltSetA').onclick=()=>src&&setA(src.time());$('ltSetB').onclick=()=>src&&setB(src.time());
+$('ltA').onchange=()=>{const v=parseClock($('ltA').value);v==null?drawAB():setA(v)};
+$('ltB').onchange=()=>{const v=parseClock($('ltB').value);v==null?drawAB():setB(v)};
+document.querySelectorAll('.abrow .sm').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(b.dataset.n==='a'){if(A!=null)setA(A+d)}else if(B!=null)setB(B+d)});
+$('ltClear').onclick=()=>{A=B=null;setLoop(false);drawAB()};
+function setLoop(on){loopOn=on;$('ltLoop').setAttribute('aria-pressed',on);$('ltLoop').textContent=on?'Loop on':'Loop off';
+  if(on&&src){const d=src.dur();if(A==null)A=0;if(B==null)B=d||null;drawAB();const t=src.time();if(B!=null&&(t<A||t>B))src.seek(A)}}
+$('ltLoop').onclick=()=>setLoop(!loopOn);
+
+/* transport */
+$('ltPlay').onclick=()=>{if(!src)return;src.playing()?src.pause():src.play()};
+$('ltBack').onclick=()=>src&&src.seek(Math.max(0,src.time()-5));
+$('ltFwd').onclick=()=>src&&src.seek(src.time()+5);
+
+/* speed */
+$('ltRates').innerHTML=[0.5,0.6,0.75,0.9,1].map(r=>`<button class="chip sm" data-r="${r}">${r}×</button>`).join('');
+$('ltRates').onclick=e=>{const b=e.target.closest('button');if(b)setRate(+b.dataset.r)};
+function setRate(r){rate=Math.min(2,Math.max(0.25,Math.round(r*100)/100));$('ltRange').value=rate;applyRate()}
+function applyRate(){$('ltRate').textContent=rate.toFixed(2)+'×';[...$('ltRates').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===rate));
+  if(!src)return;try{src.rate(rate)}catch(e){}
+  setTimeout(()=>{try{const a=src.actual();if(a&&Math.abs(a-rate)>.001)$('ltRate').textContent=a.toFixed(2)+'× (closest YouTube allows)'}catch(e){}},400)}
+$('ltRange').oninput=e=>setRate(+e.target.value);
+$('ltSlow').onclick=()=>setRate(rate-0.05);$('ltFast').onclick=()=>setRate(rate+0.05);
+function onLoop(){loops++;$('ltCount').textContent='Loops played: '+loops;
+  if($('ltTrain').checked){const tgt=+$('ltTarget').value||1;if(rate<tgt)setRate(Math.min(tgt,rate*(1+(+$('ltStep').value||5)/100)))}}
+
+/* saved loops */
+function drawSaved(){const list=key?tget('loops',[]):[];
+  $('ltSaved').innerHTML=list.length?list.map((l,i)=>`<div class="it"><button data-i="${i}">${esc(l.name)} <span>${clock(l.a)}–${clock(l.b)} · ${l.r.toFixed(2)}×</span></button><button class="sm" data-del="${i}" aria-label="Delete ${esc(l.name)}">✕</button></div>`).join('')
+    :'<span class="lbl">'+(key?'No saved loops yet.':'Load a track to save loops.')+'</span>'}
+$('ltSave').onclick=()=>{if(!key||A==null||B==null)return msg(key?'Set A and B first.':'Load a track first.');msg('');
+  const list=tget('loops',[]);list.push({name:$('ltName').value.trim()||'Loop '+(list.length+1),a:A,b:B,r:rate});tset('loops',list);$('ltName').value='';drawSaved()};
+$('ltSaved').onclick=e=>{const b=e.target.closest('button');if(!b)return;const list=tget('loops',[]);
+  if(b.dataset.del!=null){list.splice(+b.dataset.del,1);tset('loops',list);return drawSaved()}
+  const l=list[+b.dataset.i];if(!l)return;A=l.a;B=l.b;drawAB();setRate(l.r);setLoop(true);src&&(src.seek(A),src.play())};
+
+/* timeline */
+const tl=$('ltTl');
+function drawTl(){const d=src?src.dur():0,pc=v=>(d?Math.min(100,v/d*100):0)+'%';
+  $('ltPh').style.left=pc(src?src.time():0);
+  $('ltHA').hidden=A==null||!d;$('ltHB').hidden=B==null||!d;if(A!=null)$('ltHA').style.left=pc(A);if(B!=null)$('ltHB').style.left=pc(B);
+  const r=$('ltReg');r.hidden=A==null||B==null||!d;if(!r.hidden){r.style.left=pc(A);r.style.width=((B-A)/d*100)+'%'}}
+let drag=null;
+const tAt=e=>{const r=tl.getBoundingClientRect(),d=src?src.dur():0;return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*d};
+tl.addEventListener('pointerdown',e=>{if(!src||!src.dur())return;drag=e.target.dataset.h||'seek';tl.setPointerCapture(e.pointerId);move(e)});
+tl.addEventListener('pointermove',e=>{if(drag)move(e)});
+tl.addEventListener('pointerup',()=>{drag=null});
+function move(e){const t=tAt(e);if(drag==='a')setA(t);else if(drag==='b')setB(t);else src.seek(t);drawTl()}
+
+/* loop watcher */
+setInterval(()=>{if(!src)return;const t=src.time(),d=src.dur();
+  $('ltNow').textContent=clock(t);$('ltDur').textContent=clock(d);$('ltPlay').textContent=src.playing()?'Pause':'Play';
+  if(loopOn&&A!=null&&B!=null&&B>A&&t>=B){src.seek(A);onLoop()}
+  drawTl()},50);
+
+/* shortcuts */
+document.addEventListener('keydown',e=>{if(!src||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
+  const k=e.key.toLowerCase();
+  const act={p:()=>$('ltPlay').click(),l:()=>setLoop(!loopOn),b:()=>$('ltBack').click(),u:()=>setRate(rate+0.05),j:()=>setRate(rate-0.05),'[':()=>setA(src.time()),']':()=>setB(src.time())}[k];
+  if(act){e.preventDefault();act()}});
+drawSaved();applyRate();
+}
+}
+</script>
+</body>
+</html>
