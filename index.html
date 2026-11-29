@@ -20,7 +20,7 @@ LAYOUT: dials side by side, tools side by side under them; everything stacks und
 --bg:light-dark(#eef2f8,#0c111b);--card:light-dark(#ffffff,#141b28);--ink:light-dark(#0f1a2e,#e8eef8);
 --mute:light-dark(#5a6680,#93a1ba);--line:light-dark(#dbe3ef,#263248);
 --red:light-dark(#1d5fe0,#5b93ff);--redsoft:light-dark(#e2ebfd,#172a4d);
---teal:light-dark(#0b6f8c,#3cc3e6);--tealsoft:light-dark(#dcf1f7,#123544);
+--teal:var(--red);--tealsoft:var(--redsoft);
 --green:light-dark(#1f8a4c,#4fd38a);
 --track:light-dark(#e9eef6,#1f2838);--on:light-dark(#fff,#0c111b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -254,6 +254,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
       <div class="row c"><button class="big p" id="mGo">Start</button><button id="mTap">Tap tempo</button></div>
       <div class="row c">
         <label>Beats <select id="mBeats"></select></label>
+        <label>Sound <select id="mSound"><option value="beep">Classic beep</option><option value="wood">Woodblock</option><option value="hat">Hi-hat</option></select></label>
         <label>Subdivide <select id="mSub"><option value="1">Quarters</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">Sixteenths</option></select></label>
         <label><input type="checkbox" id="mAccent" checked> Accent beat 1</label>
       </div>
@@ -330,7 +331,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
         </div>
       </div>
     </div>
-    <p class="hint">Keys: P play/pause · L loop on/off · [ set start · ] set finish · B back 5s · U speed up · J slow down. YouTube plays when this app is hosted on a website (like Cloudflare Pages); in Claude's preview or opened as a local file it may not, so open a file instead. Speed changes keep the pitch.</p>
+    <p class="hint">Keys: P play/pause · L loop on/off · [ set start · ] set finish · B back 5s · U speed up · J slow down.</p>
   </section>
   <footer class="foot">Your settings, saved loops and notes stay in this browser.</footer>
 </main>
@@ -425,10 +426,24 @@ $('mSub').value=store.get('sub',1);
 function setBpm(v){bpm=Math.min(260,Math.max(30,Math.round(v)));$('mBpm').textContent=bpm;$('mRange').value=bpm;
   $('mTag').textContent=names.find(n=>bpm<n[0])[1];store.set('bpm',bpm)}
 function drawBeats(){$('beats').innerHTML=Array.from({length:beatsPer},(_,i)=>`<span class="beat ${i===0&&$('mAccent').checked?'a':''}"></span>`).join('')}
-function click(t,kind){const c=ctx,o=c.createOscillator(),g=c.createGain(),v=$('mVol').value/100;
-  o.frequency.value=kind===2?1600:kind===1?1050:700;const peak=(kind===0?.35:.8)*v;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
-  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}
+let noiseBuf=null;
+function env(g,t,peak,len){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+len)}
+function click(t,kind){const c=ctx,v=$('mVol').value/100,snd=$('mSound').value,out=c.createGain();out.connect(c.destination);
+  // kind: 2 = accented downbeat, 1 = beat, 0 = subdivision
+  if(snd==='wood'){ // woodblock: two short resonant partials
+    const f=kind===2?1250:kind===1?950:780,peak=(kind===0?.4:.9)*v;
+    [[1,1],[2.71,.35]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*m*1.04,t);o.frequency.exponentialRampToValueAtTime(f*m,t+.02);
+      env(g,t,peak*a,.07);o.connect(g).connect(out);o.start(t);o.stop(t+.09)});
+  }else if(snd==='hat'){ // hi-hat: filtered noise, accent rings longer
+    if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*.3,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const n=c.createBufferSource(),hp=c.createBiquadFilter(),bp=c.createBiquadFilter(),g=c.createGain();n.buffer=noiseBuf;
+    hp.type='highpass';hp.frequency.value=7000;bp.type='bandpass';bp.frequency.value=kind===2?9000:10500;bp.Q.value=.8;
+    env(g,t,(kind===0?.35:kind===2?1:.75)*v,kind===2?.16:.05);n.connect(hp).connect(bp).connect(g).connect(out);n.start(t);n.stop(t+.2);
+  }else{ // classic electronic beep
+    const o=c.createOscillator(),g=c.createGain();o.frequency.value=kind===2?1600:kind===1?1050:700;
+    env(g,t,(kind===0?.35:.8)*v,.05);o.connect(g).connect(out);o.start(t);o.stop(t+.06)}}
+$('mSound').value=store.get('msound','beep');
+$('mSound').onchange=()=>{store.set('msound',$('mSound').value);if(!mRun){ac();click(ctx.currentTime+.02,2)}};
 function schedule(){const sub=+$('mSub').value;
   while(nextT<ctx.currentTime+.12){const beat=Math.floor(tick/sub)%beatsPer,onBeat=tick%sub===0;
     click(nextT,!onBeat?0:(beat===0&&$('mAccent').checked?2:1));if(onBeat)queue.push({t:nextT,beat});
