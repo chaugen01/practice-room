@@ -349,6 +349,15 @@ function chime(freqs){const c=ac();freqs.forEach((f,i)=>{const t=c.currentTime+i
   o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);
   o.connect(g).connect(c.destination);o.start(t);o.stop(t+1.2)})}
 
+/* ---------- background-safe ticker ----------
+   Timers in a hidden tab are throttled by the browser; timers inside a Web Worker are not,
+   so the metronome and practice clocks keep running when you switch tabs. */
+const ticker=(()=>{try{
+  const url=URL.createObjectURL(new Blob(['const t={};onmessage=e=>{const{id,ms}=e.data;clearInterval(t[id]);if(ms)t[id]=setInterval(()=>postMessage(id),ms)}'],{type:'text/javascript'}));
+  const w=new Worker(url),h={};w.onmessage=e=>{const f=h[e.data];f&&f()};
+  return{start(id,ms,fn){h[id]=fn;w.postMessage({id,ms})},stop(id){delete h[id];w.postMessage({id,ms:0})}}
+}catch(e){const t={};return{start(id,ms,fn){clearInterval(t[id]);t[id]=setInterval(fn,ms)},stop(id){clearInterval(t[id])}}}})();
+
 /* ---------- time parsing ---------- */
 function parseTime(s){s=String(s).trim();if(!s)return null;
   if(/^\d+(\.\d+)?$/.test(s)){const m=parseFloat(s);return m>0?Math.round(m*60):null}
@@ -412,10 +421,10 @@ $('pReset').onclick=()=>{P.run=false;P.dur=P.left=pSec;draw()};
 $('bGo').onclick=()=>{if(B.run){B.left=(B.end-Date.now())/1000;B.run=false;return draw()}startBreak()};
 $('bSkip').onclick=()=>{B.run=false;B.ready=false;B.left=0;draw()};
 $('autoBreak').onchange=()=>store.set('auto',$('autoBreak').checked);
-setInterval(()=>{const n=Date.now();
+ticker.start('clock',250,()=>{const n=Date.now();
   if(P.run){P.left=(P.end-n)/1000;if(P.left<=0)finishPractice()}
   if(B.run){B.left=(B.end-n)/1000;if(B.left<=0)finishBreak()}
-  draw()},250);
+  draw()});
 syncInputs();draw();
 
 /* ---------- metronome ---------- */
@@ -444,14 +453,16 @@ function click(t,kind){const c=ctx,v=$('mVol').value/100,snd=$('mSound').value,o
     env(g,t,(kind===0?.35:.8)*v,.05);o.connect(g).connect(out);o.start(t);o.stop(t+.06)}}
 $('mSound').value=store.get('msound','beep');
 $('mSound').onchange=()=>{store.set('msound',$('mSound').value);if(!mRun){ac();click(ctx.currentTime+.02,2)}};
-function schedule(){const sub=+$('mSub').value;
-  while(nextT<ctx.currentTime+.12){const beat=Math.floor(tick/sub)%beatsPer,onBeat=tick%sub===0;
-    click(nextT,!onBeat?0:(beat===0&&$('mAccent').checked?2:1));if(onBeat)queue.push({t:nextT,beat});
+function schedule(){const sub=+$('mSub').value,hidden=document.hidden,ahead=hidden?0.6:0.12;
+  if(nextT<ctx.currentTime-0.05)nextT=ctx.currentTime+0.02; // recover if the browser stalled us
+  while(nextT<ctx.currentTime+ahead){const beat=Math.floor(tick/sub)%beatsPer,onBeat=tick%sub===0;
+    click(nextT,!onBeat?0:(beat===0&&$('mAccent').checked?2:1));if(onBeat&&!hidden)queue.push({t:nextT,beat});
     nextT+=60/bpm/sub;tick++}}
 function frame(){if(!mRun)return;let cur=null;while(queue.length&&queue[0].t<=ctx.currentTime)cur=queue.shift();
   if(cur){[...$('beats').children].forEach((d,i)=>d.classList.toggle('hit',i===cur.beat))}requestAnimationFrame(frame)}
-function mStart(){ac();mRun=true;tick=0;queue=[];nextT=ctx.currentTime+.06;schedule();timer=setInterval(schedule,25);requestAnimationFrame(frame);$('mGo').textContent='Stop'}
-function mStop(){mRun=false;clearInterval(timer);[...$('beats').children].forEach(d=>d.classList.remove('hit'));$('mGo').textContent='Start'}
+function mStart(){ac();mRun=true;tick=0;queue=[];nextT=ctx.currentTime+.06;schedule();ticker.start('metro',25,schedule);requestAnimationFrame(frame);$('mGo').textContent='Stop'}
+document.addEventListener('visibilitychange',()=>{queue=[];if(ctx&&ctx.state==='suspended'&&(mRun||P.run||B.run))ctx.resume()});
+function mStop(){mRun=false;ticker.stop('metro');[...$('beats').children].forEach(d=>d.classList.remove('hit'));$('mGo').textContent='Start'}
 $('mGo').onclick=()=>mRun?mStop():mStart();
 $('mUp').onclick=()=>setBpm(bpm+1);$('mDown').onclick=()=>setBpm(bpm-1);
 $('mRange').oninput=e=>setBpm(+e.target.value);
