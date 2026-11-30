@@ -303,6 +303,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
         </div>
         <div class="read"><span id="ltNow">0:00.0</span><span>/</span><span id="ltDur">0:00.0</span></div>
         <div class="row c">
+          <button id="ltTop" aria-label="Jump to loop start">⇤ Loop start</button>
           <button id="ltBack" aria-label="Back 5 seconds">−5s</button>
           <button class="big p" id="ltPlay" style="min-height:52px">Play</button>
           <button id="ltFwd" aria-label="Forward 5 seconds">+5s</button>
@@ -331,7 +332,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);
         </div>
       </div>
     </div>
-    <p class="hint">Keys: P play/pause · L loop on/off · [ set start · ] set finish · B back 5s · U speed up · J slow down.</p>
+    <p class="hint">Keys: S loop start · P play/pause · L loop on/off · [ set start · ] set finish · B back 5s · U speed up · J slow down.</p>
   </section>
   <footer class="foot">Your settings, saved loops and notes stay in this browser.</footer>
 </main>
@@ -615,6 +616,7 @@ function enforce(force){if(!src||!loopOn||A==null||B==null||B<=A)return;const no
 /* transport */
 $('ltPlay').onclick=()=>{if(!src)return;if(src.playing())return src.pause();
   if(loopOn&&A!=null&&B!=null){const t=src.time();if(t<A-0.05||t>=B-0.05){src.seek(A);lastJump=performance.now()}}src.play()};
+$('ltTop').onclick=()=>{if(!src)return;src.seek(A??0);lastJump=performance.now()};
 $('ltBack').onclick=()=>src&&src.seek(Math.max(loopOn&&A!=null?A:0,src.time()-5));
 $('ltFwd').onclick=()=>src&&src.seek(src.time()+5);
 
@@ -672,7 +674,7 @@ setInterval(()=>{if(!src)return;const t=src.time(),d=dur();
 /* shortcuts */
 document.addEventListener('keydown',e=>{if(!src||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
   const k=e.key.toLowerCase();
-  const act={p:()=>$('ltPlay').click(),l:()=>setLoop(!loopOn),b:()=>$('ltBack').click(),u:()=>setRate(rate+0.05),j:()=>setRate(rate-0.05),'[':()=>setA(src.time()),']':()=>setB(src.time())}[k];
+  const act={s:()=>$('ltTop').click(),p:()=>$('ltPlay').click(),l:()=>setLoop(!loopOn),b:()=>$('ltBack').click(),u:()=>setRate(rate+0.05),j:()=>setRate(rate-0.05),'[':()=>setA(src.time()),']':()=>setB(src.time())}[k];
   if(act){e.preventDefault();act()}});
 drawSaved();applyRate();
 }
